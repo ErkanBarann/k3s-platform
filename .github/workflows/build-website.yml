@@ -1,0 +1,47 @@
+name: build-website
+
+on:
+  push:
+    branches: [main]
+    paths: ["website/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # Image-Tag in values.yaml aktualisieren
+  packages: write   # Image nach ghcr.io pushen
+
+env:
+  IMAGE: ghcr.io/erkanbarann/website
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag bestimmen
+        id: tag
+        run: echo "tag=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: website
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+            ${{ env.IMAGE }}:latest
+
+      # GitOps: neuen Tag ins Repo schreiben, Argo CD übernimmt den Rest
+      - name: Helm-Values aktualisieren
+        run: |
+          sed -i "s|^  tag:.*|  tag: \"${{ steps.tag.outputs.tag }}\"|" charts/website/values.yaml
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "website: image ${{ steps.tag.outputs.tag }}" || echo "Keine Änderung"
+          git push

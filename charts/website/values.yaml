@@ -1,0 +1,20 @@
+image:
+  repository: ghcr.io/erkanbarann/website
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+# Test-Subdomain; später erkanbaran.me
+host: k8s.erkanbaran.me
+
+ingress:
+  className: traefik          # in K3s enthalten
+  clusterIssuer: letsencrypt-prod
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 64Mi

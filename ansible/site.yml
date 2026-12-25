@@ -1,0 +1,98 @@
+# Bereitet den Hetzner-Server vor und installiert K3s (idempotent).
+# Erster Lauf (als root):  ansible-playbook site.yml -e ansible_user=root
+# Weitere Läufe:           ansible-playbook site.yml
+- name: Server vorbereiten und K3s installieren
+  hosts: k3s
+  become: true
+  vars:
+    admin_user: erkan
+    admin_pubkey: "{{ lookup('file', '~/.ssh/hetzner_k3s.pub') }}"
+
+  tasks:
+    - name: Paketliste und System aktualisieren
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+        cache_valid_time: 3600
+
+    - name: Basispakete
+      ansible.builtin.apt:
+        name: [curl, ca-certificates, unattended-upgrades, fail2ban]
+        state: present
+
+    - name: Prüfen, ob ein Neustart nötig ist
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_file
+
+    - name: Bei Bedarf neu starten und warten
+      ansible.builtin.reboot:
+      when: reboot_file.stat.exists
+
+    - name: Admin-Benutzer
+      ansible.builtin.user:
+        name: "{{ admin_user }}"
+        groups: sudo
+        append: true
+        shell: /bin/bash
+
+    - name: SSH-Key hinterlegen
+      ansible.posix.authorized_key:
+        user: "{{ admin_user }}"
+        key: "{{ admin_pubkey }}"
+
+    - name: Sudo ohne Passwort
+      ansible.builtin.copy:
+        dest: "/etc/sudoers.d/{{ admin_user }}"
+        content: "{{ admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+        owner: root
+        group: root
+        mode: "0440"
+        validate: "visudo -cf %s"
+
+    # Eigene Datei: sshd nutzt den ersten Treffer, 01- wird vor der cloud-init-Datei gelesen
+    - name: Passwort- und Root-Login per SSH deaktivieren
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/01-hardening.conf
+        content: |
+          PasswordAuthentication no
+          PermitRootLogin no
+        owner: root
+        group: root
+        mode: "0644"
+      notify: SSH neu starten
+
+    - name: K3s-Installationsskript laden
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /usr/local/src/k3s-install.sh
+        mode: "0755"
+
+    - name: K3s installieren (wird übersprungen, wenn vorhanden)
+      ansible.builtin.command: /usr/local/src/k3s-install.sh
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: K3s aktiviert und gestartet
+      ansible.builtin.systemd:
+        name: k3s
+        state: started
+        enabled: true
+
+    - name: Warten, bis der Node bereit ist
+      ansible.builtin.command: k3s kubectl get nodes
+      register: nodes
+      until: "' Ready' in nodes.stdout"
+      retries: 20
+      delay: 6
+      changed_when: false
+
+    - name: Ergebnis anzeigen
+      ansible.builtin.debug:
+        var: nodes.stdout_lines
+
+  handlers:
+    - name: SSH neu starten
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
