@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/erkanbarann/website
-  tag: "latest"
+  tag: "f6ebc15"
   pullPolicy: IfNotPresent
 
 replicaCount: 2
