@@ -133,7 +133,7 @@
               I am an IT Administrator with experience in Linux and Windows system administration, gained in a public authority, a mid-sized company and currently at Zeisberg GmbH. My work has covered servers and clients, user and access management, Microsoft 365, backups, monitoring and user support.
             </p>
             <p>
-              I also work with Docker and CI/CD pipelines, and completed a full-time AWS &amp; DevOps Engineering program (approx. 480 hours). Selected lab and training projects are listed below.
+              I also work with Docker and CI/CD pipelines, and completed a full-time AWS &amp; DevOps Engineering program (approx. 480 hours). My own K3s platform and selected training projects are listed below.
             </p>
             <p>
               My goal is a long-term role in the stable and secure operation of an IT infrastructure, where I take responsibility and improve processes through automation.
@@ -235,7 +235,7 @@
         <h4>Cloud &amp; Automation</h4>
         <ul class="skills-list">
           <li>Docker</li>
-          <li>Kubernetes (EKS, K3s, Helm)</li>
+          <li>Kubernetes (EKS, K3s, Helm), Argo CD (basics)</li>
           <li>CI/CD (Bitbucket, Jenkins, GitHub Actions), Git</li>
           <li>AWS (EC2, EKS, IAM, S3, VPC)</li>
           <li>Hetzner Cloud, Microsoft Azure (basics)</li>
@@ -431,12 +431,40 @@ Additionally, I worked on the design of a heating system using microwave frequen
 
       <!-- Section Title -->
       <div class="container section-title" data-aos="fade-up">
-        <h2>Lab &amp; Training Projects</h2>
-        <p>Projects from my full-time AWS &amp; DevOps training. They were built in temporary lab environments, not for customers.</p>
+        <h2>Projects</h2>
+        <p>My own Kubernetes platform, which is online, and three projects from my full-time AWS &amp; DevOps training. The training projects were built in temporary lab environments, not for customers.</p>
       </div><!-- End Section Title -->
 
       <div class="container">
         <div class="row gy-4">
+
+          <div class="col-12 d-flex">
+            <div class="card w-100">
+              <div class="row g-0 align-items-center">
+                <div class="col-lg-6 p-3" style="background: #fff;">
+                  <svg viewBox="0 0 560 330" role="img" aria-label="Deployment flow: git push, GitHub Actions, container registry, Argo CD, K3s cluster" style="width:100%;height:auto;font-family:inherit" text-anchor="middle">
+                    <defs><marker id="k3s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5a6b7b"/></marker></defs>
+                    <rect x="10" y="14" width="150" height="58" rx="8" fill="#24292f"/><text x="85.0" y="39" font-size="15" font-weight="700" fill="#fff">GitHub</text><text x="85.0" y="58" font-size="12" fill="#fff">code &amp; Helm chart</text><rect x="205" y="14" width="150" height="58" rx="8" fill="#2563a8"/><text x="280.0" y="39" font-size="15" font-weight="700" fill="#fff">GitHub Actions</text><text x="280.0" y="58" font-size="12" fill="#fff">builds the image</text><rect x="400" y="14" width="150" height="58" rx="8" fill="#2563a8"/><text x="475.0" y="39" font-size="15" font-weight="700" fill="#fff">GHCR</text><text x="475.0" y="58" font-size="12" fill="#fff">stores the image</text>
+                    <g stroke="#5a6b7b" stroke-width="2" fill="none" marker-end="url(#k3s-arrow)"><path d="M160 43H203"/><path d="M355 43H398"/><path d="M85 72V142"/><path d="M475 72V142"/><path d="M170 226H203"/></g>
+                    <text x="93" y="112" font-size="12" fill="#5a6b7b" text-anchor="start">watched by Argo CD</text>
+                    <text x="467" y="112" font-size="12" fill="#5a6b7b" text-anchor="end">image is pulled</text>
+                    <rect x="1" y="144" width="558" height="180" rx="10" fill="#f2f6fa" stroke="#9fb3c8" stroke-dasharray="5 4"/>
+                    <text x="280" y="168" font-size="14" font-weight="700" fill="#24384c">K3s cluster on Hetzner Cloud (set up with Ansible)</text>
+                    <rect x="20" y="198" width="150" height="58" rx="8" fill="#c2410c"/><text x="95.0" y="223" font-size="15" font-weight="700" fill="#fff">Argo CD</text><text x="95.0" y="242" font-size="12" fill="#fff">GitOps sync</text><rect x="205" y="198" width="335" height="58" rx="8" fill="#15803d"/><text x="372.5" y="223" font-size="15" font-weight="700" fill="#fff">Website</text><text x="372.5" y="242" font-size="12" fill="#fff">own Helm chart, rolling updates</text>
+                    <text x="280" y="294" font-size="13" fill="#24384c">Traefik (Ingress)  ·  cert-manager (TLS from Let's Encrypt)</text>
+                  </svg>
+                </div>
+                <div class="col-lg-6">
+                  <div class="card-body d-flex flex-column">
+                    <h4>K3s Platform on Hetzner Cloud</h4>
+                    <p>My own Kubernetes platform. Ansible prepares the server and installs K3s. All changes go through Git: GitHub Actions builds the container image, and Argo CD rolls out the new version. A copy of this website runs on the cluster.</p>
+                    <p><small><strong>K3s · Argo CD · Helm · Ansible · GitHub Actions · Traefik · cert-manager</strong></small></p>
+                    <p class="mb-0"><a href="https://github.com/ErkanBarann/k3s-platform" target="_blank" rel="noopener"><i class="bi bi-github"></i> View on GitHub</a> &nbsp;·&nbsp; <a href="https://k8s.erkanbaran.me" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Live: k8s.erkanbaran.me</a></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div class="col-lg-4 col-md-6 d-flex">
             <div class="card h-100 w-100">
@@ -519,7 +547,7 @@ Additionally, I worked on the design of a heating system using microwave frequen
             <div class="icon flex-shrink-0"><i class="bi bi-cloud"></i></div>
             <div>
               <h4 class="title">Cloud Infrastructure</h4>
-              <p class="description">AWS architectures (EC2, VPC, RDS, EKS) in projects; Hetzner Cloud servers, including a K3s lab cluster.</p>
+              <p class="description">AWS architectures (EC2, VPC, RDS, EKS) in projects; Hetzner Cloud servers, including my own K3s cluster.</p>
             </div>
           </div><!-- End Service Item -->
 
